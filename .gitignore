@@ -1,16 +1,27 @@
+# .gitignore
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
 # Environments
 .venv/
 env/
 venv/
+ENV/
 
-# Python artifacts
-__pycache__/
-*.pyc
-
-# macOS specific
-.DS_Store
-
-# Build folders (created later by PyInstaller/Briefcase)
+# PyInstaller
+# These folders contain the large binary build files and the final app bundle
 build/
 dist/
+
+# PyInstaller spec files
 *.spec
+
+# macOS system files
+.DS_Store
+
+# User-specific local settings
+.vscode/
+.idea/

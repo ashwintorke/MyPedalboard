@@ -1,34 +1,36 @@
-import os
 import sys
-
-from pedalboard import Pedalboard, Chorus, Reverb, Distortion
-from pedalboard.io import AudioStream
+from engine import PedalboardEngine
 
 
-def get_resource_path(relative_path):
-    """ Get absolute path to resource, works for dev and for PyInstaller """
-    base_path = getattr(sys, '_MEIPASS', os.path.dirname(
-        os.path.abspath(__file__)))
-    return os.path.join(base_path, relative_path)
+def select_audio_device(device_list, device_type="input"):
+    print(f"\n--- Available {device_type.upper()} Devices ---")
+    for i, name in enumerate(device_list):
+        print(f"[{i}] {name}")
+    while True:
+        try:
+            choice = int(input(f"Select {device_type} index: "))
+            if 0 <= choice < len(device_list):
+                return device_list[choice]
+        except ValueError:
+            pass
+        print("Invalid choice, try again.")
 
-# Example usage:
-# plugin_path = get_resource_path("assets/my_plugin.vst3")
+
+def main():
+    engine = PedalboardEngine()
+    inputs, outputs = engine.get_devices()
+
+    selected_in = select_audio_device(inputs, "input")
+    selected_out = select_audio_device(outputs, "output")
+
+    # Use 'with' here. When the block ends, the stream stops automatically.
+    try:
+        print(f"\n>>> STARTING AUDIO: {selected_in} -> {selected_out}")
+        with engine.run(selected_in, selected_out):
+            input("\nProcessing live... Press ENTER to stop.\n")
+    except RuntimeError as e:
+        print(f"Hardware Error: {e}")
 
 
-# 1. Define your effect chain
-board = Pedalboard([
-    Distortion(drive_db=20),
-    Chorus(),
-    Reverb(room_size=0.5)
-])
-
-# 2. Open a live audio stream
-# Tip: Use AudioStream.default_input_device_name to find your interface name
-with AudioStream(
-    input_device_name="Your Interface Name",  # e.g., "Focusrite USB"
-    output_device_name="Your Speakers/Headphones"
-) as stream:
-    # 3. Assign the pedalboard to the stream
-    stream.plugins = board
-
-    input("Press Enter to stop the live processing...")
+if __name__ == "__main__":
+    main()
