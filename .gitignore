@@ -1,0 +1,16 @@
+# Environments
+.venv/
+env/
+venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# macOS specific
+.DS_Store
+
+# Build folders (created later by PyInstaller/Briefcase)
+build/
+dist/
+*.spec
